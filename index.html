@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>情绪测评题从 0 到上线：一份照着做就能出活的实操教程</title>
+<style>
+:root{
+  --ink:#1f2430; --ink2:#4a5160; --line:#e6e8ee; --bg:#f6f7fb; --card:#ffffff;
+  --c1:#0d9488; --c2:#2563eb; --c3:#4f46e5; --c4:#7c3aed; --c5:#db2777; --c6:#d97706; --c7:#16a34a;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+  font-size:16px;line-height:1.85;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 80px}
+
+/* 封面 */
+.hero{background:linear-gradient(120deg,#e7f7f3 0%,#e8f0fe 35%,#f1e9fd 70%,#fdeaf2 100%);
+  border:1px solid var(--line);border-radius:16px;padding:38px 34px;margin:26px 0 26px}
+.hero .kicker{display:inline-block;font-size:12.5px;letter-spacing:.14em;color:var(--c1);
+  background:#fff;border:1px solid #cbe7e0;border-radius:999px;padding:4px 12px;font-weight:600}
+.hero h1{font-size:31px;line-height:1.35;margin:16px 0 10px;letter-spacing:-.2px}
+.hero p{margin:0;color:var(--ink2);max-width:70ch}
+.hero .meta{margin-top:18px;font-size:13.5px;color:var(--ink2)}
+.hero .meta b{color:var(--ink)}
+
+/* 布局 */
+.layout{display:grid;grid-template-columns:212px 1fr;gap:28px;align-items:start}
+.toc{position:sticky;top:20px;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:14px 10px;font-size:14px}
+.toc .tt{font-size:12px;color:#8b93a3;letter-spacing:.1em;padding:2px 10px 8px}
+.toc a{display:block;color:var(--ink2);text-decoration:none;padding:7px 10px;border-radius:8px;
+  border-left:3px solid transparent;line-height:1.5}
+.toc a:hover{background:#f2f4f9;color:var(--ink)}
+.toc a.on{background:#eef4ff;color:#1d4ed8;border-left-color:var(--c2);font-weight:600}
+
+/* 章节卡片 */
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:26px 30px;margin:0 0 20px;scroll-margin-top:18px}
+.sh{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.badge{flex:none;width:34px;height:34px;border-radius:9px;color:#fff;font-weight:700;font-size:15px;
+  display:flex;align-items:center;justify-content:center;background:var(--c1)}
+section h2{font-size:22px;margin:4px 0 0;letter-spacing:-.2px}
+.key{background:#eefaf7;border-left:4px solid var(--c1);border-radius:0 8px 8px 0;
+  padding:11px 15px;margin:0 0 20px;font-size:15px;color:#0f5f57}
+section h3{font-size:17px;margin:26px 0 8px;display:flex;align-items:center;gap:9px}
+section h3::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c1);flex:none}
+section h4{font-size:15.5px;margin:18px 0 6px;color:var(--ink2)}
+p{margin:9px 0}
+ul,ol{margin:8px 0 12px;padding-left:22px}
+li{margin:5px 0}
+strong{color:#111827}
+code{font-family:var(--mono);font-size:13.5px;background:#f1f3f8;padding:1.5px 6px;border-radius:5px}
+b.num{font-family:var(--mono)}
+
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+thead th{background:#f3f6fc;font-weight:600;color:#253046}
+tbody tr:nth-child(even){background:#fafbfd}
+
+pre{position:relative;background:#111827;color:#e5e7eb;border-radius:10px;padding:15px 16px;
+  overflow:auto;font-family:var(--mono);font-size:13px;line-height:1.7;margin:12px 0}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.cp{position:absolute;top:8px;right:8px;background:#374151;color:#e5e7eb;border:none;
+  font-size:12px;padding:4px 10px;border-radius:6px;cursor:pointer;font-family:inherit}
+.cp:hover{background:#4b5563}
+.cp.done{background:#16a34a;color:#fff}
+.pw{position:relative}
+.pw pre{background:#0f172a;white-space:pre-wrap;word-break:break-word}
+
+.tip{border-left:4px solid var(--c7);background:#eefaf1;padding:11px 15px;border-radius:0 8px 8px 0;margin:14px 0;font-size:15px}
+.warn{border-left:4px solid #dc2626;background:#fdeeef;padding:11px 15px;border-radius:0 8px 8px 0;margin:14px 0;font-size:15px;color:#7f1d1d}
+.steps{counter-reset:s;list-style:none;padding-left:0;margin:14px 0}
+.steps li{position:relative;padding:0 0 0 40px;margin:0 0 12px}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:2px;
+  width:26px;height:26px;border-radius:50%;background:var(--c2);color:#fff;font-weight:700;font-size:13px;
+  display:flex;align-items:center;justify-content:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mini{border:1px solid var(--line);border-radius:10px;padding:13px 15px;background:#fafbfd}
+.mini b{display:block;margin-bottom:4px}
+.mini span{font-size:14px;color:var(--ink2)}
+hr{border:none;border-top:1px dashed var(--line);margin:22px 0}
+.end{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 30px}
+.foot{color:#98a0b0;font-size:13px;text-align:center;margin-top:26px}
+
+/* 每章专属色 */
+#s1 .badge,#s1 h3::before,#s1 .key{background:var(--c1)}
+#s1 .key{background:#eefaf7;border-left-color:var(--c1);color:#0f5f57}
+#s2 .badge,#s2 h3::before{background:var(--c2)} #s2 .key{background:#eef4ff;border-left-color:var(--c2);color:#1e429f}
+#s3 .badge,#s3 h3::before{background:var(--c3)} #s3 .key{background:#f0f1fe;border-left-color:var(--c3);color:#3b3a9b}
+#s4 .badge,#s4 h3::before{background:var(--c4)} #s4 .key{background:#f5eefe;border-left-color:var(--c4);color:#5b2b9e}
+#s5 .badge,#s5 h3::before{background:var(--c5)} #s5 .key{background:#fdeff6;border-left-color:var(--c5);color:#9b1c56}
+#s6 .badge,#s6 h3::before{background:var(--c6)} #s6 .key{background:#fdf3e6;border-left-color:var(--c6);color:#8a4b06}
+#s7 .badge,#s7 h3::before{background:var(--c7)} #s7 .key{background:#eefaf1;border-left-color:var(--c7);color:#166534}
+#s2 .cp{background:var(--c2)} #s3 .cp{background:var(--c3)} #s4 .cp{background:var(--c4)}
+#s6 .cp{background:var(--c6)}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .toc{position:static}
+  .grid2{grid-template-columns:1fr}
+  section{padding:20px 18px}
+  .hero{padding:26px 20px}
+  .hero h1{font-size:25px}
+}
+@media print{.toc,.cp{display:none}body{background:#fff}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <span class="kicker">实操教程</span>
+  <h1>一份 9.9 元的情绪测评题<br>是怎么从想法变成能收款的商品的</h1>
+  <p>不聊玄学，只讲三件事：这门生意为什么成立、内容怎么做出来、链接怎么上线卖。全文按顺序看完就能自己跑通一遍，中间需要的工具、关键词、命令都直接给你。</p>
+  <div class="meta">阅读顺序：<b>为什么有人买 → 大纲 → 编程（HTML + AI）→ 部署收款</b> ｜ 约 15 分钟</div>
+</div>
+
+<div class="layout">
+  <nav class="toc" id="toc">
+    <div class="tt">目 录</div>
+    <a href="#s1">一、为什么有人愿意掏这 9.9</a>
+    <a href="#s2">二、整件事的全流程</a>
+    <a href="#s3">三、第一步：大纲编写</a>
+    <a href="#s4">四、第二步：什么是 HTML</a>
+    <a href="#s5">五、AI 工具怎么选</a>
+    <a href="#s6">六、一段能直接用的生成词</a>
+    <a href="#s7">七、第三步：部署上线收款</a>
+    <a href="#s8">八、最后：护城河与红线</a>
+  </nav>
+
+  <div class="main">
+
+<section id="s1">
+  <div class="sh"><div class="badge">一</div><h2>为什么有人愿意掏这 9.9 元</h2></div>
+  <div class="key">三个理由：替他说话、踩中消费降级、便宜到懒得比价。能卖爆是成本、需求、平台三件事同时成立。</div>
+
+  <h3>1. 自我叙述：帮他把想说的话说出来</h3>
+  <p>很多人心里有情绪，但说不出口，也不知道怎么形容自己。你给他二十几道题，他点一点，最后系统替他把「我原来是这样」讲清楚了。</p>
+  <p>所以他买的不是题目，是那句<strong>「被说中了」</strong>。你的产品本质是一台「帮人把自己讲清楚」的机器——题目只是外壳，最后那段解读才是货。</p>
+
+  <h3>2. 踩中了经济下行期的消费心理</h3>
+  <p>人永远需要消费，也永远需要情绪出口，这一点不会因为没钱而消失，只会换一种花法。</p>
+  <table>
+    <thead><tr><th>环境好的时候</th><th>环境紧的时候</th></tr></thead>
+    <tbody>
+      <tr><td>愿意买杂七杂八的东西：盲盒、周边、装饰、聚会消费</td><td>大件先砍掉，小额消费留下</td></tr>
+      <tr><td>买的是「拥有」和「社交排场」</td><td>买的是「马上给我一点情绪反馈」</td></tr>
+      <tr><td>决策可以慢，可以看评测、比价</td><td>决策必须快，看到就想点</td></tr>
+    </tbody>
+  </table>
+  <p>9.9 元这个价位刚好卡在「不用思考」「不算开支」「买了不亏」的缝里。它给的是<strong>更便宜、更快、更直接</strong>的情绪满足，这正是收缩期最硬的需求。</p>
+
+  <h3>3. 便宜到不值得比价</h3>
+  <p>一杯奶茶都不到。买错了无所谓，不心疼，也就不存在反复权衡。这一步让「下单」这个动作的心理成本几乎为零。</p>
+  <p>反过来说，你<strong>不用在防盗、防破解上花太多力气</strong>：没有谁会为了不到十块钱，去反复转发、扒链接、破解一个网页。把精力放在内容上，比放在加密上划算得多。</p>
+
+  <h3>4. 那为什么有人能卖几千、上万甚至更多单</h3>
+  <div class="grid2">
+    <div class="mini"><b>边际成本接近 0</b><span>做一份能卖一万份，卖第十万份还是这一份文件。多一个买家，你多花的钱是 0。</span></div>
+    <div class="mini"><b>踩中情绪刚需</b><span>焦虑、内耗、恋爱、性格、天赋——这些话题永远有人想查自己。</span></div>
+    <div class="mini"><b>吃到平台红利</b><span>小红书这类平台对低价虚拟内容、测评类内容有过流量倾斜窗口，早做的人白捡曝光。</span></div>
+    <div class="mini"><b>三件事同时成立</b><span>只有三股力叠在一起才放大到上万单。缺任何一个，就只是「一个小玩意儿」。</span></div>
+  </div>
+  <div class="tip">一句话记住：<strong>成本极低 + 需求真实 + 平台给量</strong>，三者对齐才是一门生意，否则只是一个网页。</div>
+</section>
+
+<section id="s2">
+  <div class="sh"><div class="badge">二</div><h2>整件事的全流程</h2></div>
+  <div class="key">只有三步：先想清楚要测什么（大纲），再让 AI 写成网页（编程），最后把网页变成一个能收款的链接（部署）。顺序不能反。</div>
+
+  <ol class="steps">
+    <li><strong>大纲编写</strong>——定主题、定维度、定题目和选项、定分数和结果画像。这一步是纯内容工作，跟技术无关，也是决定卖不卖得动的地方。</li>
+    <li><strong>编程实践</strong>——把大纲交给 AI，让它写成一个单文件 HTML；你要会两件事：看懂 HTML 是什么、会挑 AI、会写生成词。</li>
+    <li><strong>部署上线</strong>——把这个 HTML 挂到 GitHub Pages，拿到一条公开链接，填进小红书店铺的自动发货里，结束。</li>
+  </ol>
+
+  <div class="warn">最常见的错误是<strong>先去做网页</strong>：题目没想好就让 AI 生成，拿到手是一张很漂亮但没人买的问卷。内容定稿之后再动手，返工最少。</div>
+</section>
+
+<section id="s3">
+  <div class="sh"><div class="badge">三</div><h2>第一步：大纲编写</h2></div>
+  <div class="key">不用搞复杂。找一个你自己觉得 OK 的方向，题目短、选项快，最后一定给一个分数加一张图。</div>
+
+  <h3>1. 先定一个方向就行</h3>
+  <p>不需要设计得多精妙，甚至可以随手让 AI 先给你生成一版内容，再挑顺眼的改。常见的四类方向：</p>
+  <ul>
+    <li><strong>情绪项</strong>：焦虑浓度、精神内耗、情绪耗竭、讨好倾向</li>
+    <li><strong>趣味项</strong>：人格倾向、隐藏天赋、社交能量、决策风格</li>
+    <li><strong>恶搞项</strong>：发疯指数、摸鱼指数、下班渴望度、脆皮打工人等级</li>
+    <li><strong>社交名片项</strong>：天生就适合截图发朋友圈的那种结果页</li>
+  </ul>
+  <p>选哪个都行，关键是<strong>标题要说人话</strong>，用户一眼知道测的是什么、跟我有没有关系。</p>
+
+  <h3>2. 题目和选项：让用户快点完</h3>
+  <p>选项的作用只有一个——<strong>帮他把想说的话说出来</strong>。所以：</p>
+  <ul>
+    <li>每题 3 到 4 个选项就够，别搞「非常不同意 / 不同意 / 中立 / 同意 / 非常同意」这种量表，像做调查问卷，人会烦。</li>
+    <li>题干写成<strong>场景</strong>而不是<strong>问题</strong>。比如不写「你容易焦虑吗」，写「晚上躺下之后，你的脑子通常在干什么」。</li>
+    <li>选项写成<strong>他会说的话</strong>，不是选项标签。「一边刷手机一边想明天的事，越想越清醒」比「中度焦虑」有代入感得多。</li>
+    <li>题量控制在 15 到 30 题。少了没有「测得很准」的错觉，多了答不完。</li>
+  </ul>
+
+  <h3>3. 结果页必须给「确定感」</h3>
+  <p>用户付钱要的就是这一刻。三样东西缺一不可：</p>
+  <table>
+    <thead><tr><th>要素</th><th>为什么必须有</th><th>怎么做</th></tr></thead>
+    <tbody>
+      <tr><td><strong>一个明确的分数</strong></td><td>数字带来「这是算出来的」的确定感，也方便他截图发给别人</td><td>如「内耗指数 78 / 100」，别给区间</td></tr>
+      <tr><td><strong>一张明确的能力图</strong></td><td>雷达图／柱状图让人一眼看见自己的形状，是最强截图素材</td><td>3 到 5 个维度各打一个分，画成雷达图</td></tr>
+      <tr><td><strong>一段像他的解读</strong></td><td>这就是他买的东西——那句「被说中」</td><td>按分数分 3 到 4 档，每档写好一段文案</td></tr>
+    </tbody>
+  </table>
+  <div class="tip">判分逻辑不用复杂：每个选项后面挂一个分数，累加后按阈值分档即可。伪代码就四行。</div>
+  <div class="pw"><button class="cp">复制</button><pre><code>总分 = 所有题目所选选项的分值之和
+归一化 = 总分 / 满分 * 100
+if 归一化 &lt;= 40: 结果 = A档(轻度)
+elif 归一化 &lt;= 70: 结果 = B档(中度)
+else: 结果 = C档(重度)   # 每档各配一段解读文案 + 一张雷达图</code></pre></div>
+</section>
+
+<section id="s4">
+  <div class="sh"><div class="badge">四</div><h2>第二步：什么是 HTML</h2></div>
+  <div class="key">HTML 是网页的骨架，CSS 管好不好看，JavaScript 管打分和跳转。一个测评页就是一个 HTML 文件，双击就能打开。</div>
+
+  <h3>一句话讲清三层</h3>
+  <p>你在浏览器里看到的每一个按钮、文字、图片，本质上都是标签拼出来的。一个测评页由三层叠成：</p>
+  <table>
+    <thead><tr><th>层</th><th>干什么</th><th>在测评题里的角色</th></tr></thead>
+    <tbody>
+      <tr><td><code>HTML</code></td><td>结构：页面上有什么、什么顺序</td><td>标题、题目文字、4 个选项按钮、结果区域</td></tr>
+      <tr><td><code>CSS</code></td><td>样式：颜色、字号、间距、动效</td><td>卡片式题目、圆角按钮、进度条、手机上不挤</td></tr>
+      <tr><td><code>JavaScript</code></td><td>行为：点了以后发生什么</td><td>记下他选了什么、算总分、切到结果页、画雷达图</td></tr>
+    </tbody>
+  </table>
+
+  <h3>你要看懂的最小结构</h3>
+  <p>不需要会写，只要看得懂哪里是题目、哪里是样式、哪里是算分逻辑，方便你让 AI 改。</p>
+  <div class="pw"><button class="cp">复制</button><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
+  &lt;style&gt;            /* 样式写这里：页面在手机上要好看全靠它 */
+    .card{border-radius:14px;padding:20px}
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id="app"&gt;&lt;/div&gt;   /* 页面内容渲染在这个盒子里 */
+
+  &lt;script&gt;            /* 逻辑写这里 */
+    const quiz = [ ... ];      // 题库：题目、选项、每个选项的分值
+    const result = [ ... ];    // 结果文案：分档后的解读
+    function calc(){ ... }     // 累加得分、判断档位、切换页面
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+  <div class="tip"><strong>为什么坚持单文件</strong>：CSS 和 JS 都写在这一个 <code>.html</code> 里面，好处是它自己就能跑——不用服务器、不用装环境，双击能看、上传即上线、发给别人也不会坏。这也是这门生意成本能压到接近 0 的技术原因。</div>
+</section>
+
+<section id="s5">
+  <div class="sh"><div class="badge">五</div><h2>AI 工具怎么选</h2></div>
+  <div class="key">写这类单文件网页，重点看「单文件审美」和「逻辑稳不稳」。建议：逻辑用 DeepSeek 或 ChatGPT 跑通，成品页用 Claude 出图。</div>
+
+  <h3>先说一个容易搞错的</h3>
+  <p><strong>Seedance（即梦 / Seed 系列）不是写代码的模型</strong>，它是字节的<strong>视频生成</strong>模型。它不能帮你做测评页，但可以用它做<strong>小红书上的宣传视频、动态封面</strong>——那是引流物料，跟产品是两回事，别混着用。</p>
+
+  <h3>国外几个</h3>
+  <table>
+    <thead><tr><th>工具</th><th>是什么</th><th>写这类测评页的表现</th></tr></thead>
+    <tbody>
+      <tr><td><strong>ChatGPT</strong></td><td>OpenAI 的通用对话模型</td><td>功能正确性最稳，题目逻辑、判分规则很少出错；缺点是界面偏朴素，默认样式比较「工程师风」</td></tr>
+      <tr><td><strong>Claude</strong></td><td>Anthropic 的模型</td><td>目前<strong>单文件网页审美最好</strong>的一档，代码干净、留白和配色舒服，适合直接出成品页</td></tr>
+      <tr><td><strong>Grok</strong></td><td>xAI 的模型，接推特数据</td><td>有网感、文案有态度，适合写结果解读的「嘴替」文案；代码稳定性不如前两个</td></tr>
+    </tbody>
+  </table>
+
+  <h3>国内几个</h3>
+  <table>
+    <thead><tr><th>工具</th><th>是什么</th><th>写这类测评页的表现</th></tr></thead>
+    <tbody>
+      <tr><td><strong>DeepSeek</strong></td><td>深度求索的模型</td><td>逻辑和结构感强，判分规则、分档阈值这类东西交代得最清楚，中文语境顺；视觉审美偏弱，需要额外强调样式要求</td></tr>
+      <tr><td><strong>通义千问（Qwen）</strong></td><td>阿里的模型</td><td>综合可用、中文稳，长 Prompt 扛得住；细节还原一般，一次成图率不如 Claude</td></tr>
+      <tr><td><strong>豆包</strong></td><td>字节的模型</td><td>上手快、免费好用，做简单页面没问题；一旦交互变复杂（雷达图、多页跳转、解锁码）容易跑不通</td></tr>
+    </tbody>
+  </table>
+  <p><em>注：市面上还有大量把以上模型包一层的聚合站 / 客户端（各种「Harness」「Go」之类的外壳），底层调的还是上面这些模型，差别只在账号、计费和额度，不影响生成能力，选起来按方便来就行。</em></p>
+
+  <h3>我的实际组合</h3>
+  <ol>
+    <li>用 <strong>DeepSeek 或 ChatGPT</strong> 把大纲落成结构化数据：题库、选项分值、维度、分档阈值——先把逻辑跑对。</li>
+    <li>把上面这套数据连同样式要求一起丢给 <strong>Claude</strong>，生成最终能交付的单文件 HTML。</li>
+    <li>文案不够「有嘴替感」的时候，单独让 <strong>Grok</strong> 重写结果解读那几段。</li>
+    <li>要做宣传视频 / 动态封面，用 <strong>Seedance（即梦）</strong>。</li>
+  </ol>
+</section>
+
+<section id="s6">
+  <div class="sh"><div class="badge">六</div><h2>一段能直接用的生成词</h2></div>
+  <div class="key">你要的是「拿来就能上线」的单文件，所以生成词必须把题量、维度、分值、结果结构、技术约束全部写死。太短必翻车。</div>
+
+  <h3>为什么必须写这么长</h3>
+  <p>只说「帮我做个心理测试」，AI 会给你一个丑问卷：题目像量表、没有分数、没有图、手机上错位。每一句约束都在堵一个具体的坑：</p>
+  <ul>
+    <li>写清<strong>题量与维度</strong> → 否则它会随手编 10 题，缺乏「测得准」的体量感</li>
+    <li>写清<strong>每个选项的分值</strong> → 否则它自己乱配权重，结果不可复现</li>
+    <li>写清<strong>要有分数 + 雷达图 + 分档文案</strong> → 否则只给一句干巴巴的结论</li>
+    <li>写清<strong>单文件、内联、移动端优先</strong> → 否则给你一堆分散文件，没法直接部署</li>
+    <li>写清<strong>题目写成场景、选项写成口语</strong> → 否则做成调查问卷</li>
+  </ul>
+
+  <h3>下面这段可以直接复制去用</h3>
+  <div class="pw"><button class="cp">复制这段生成词</button><pre><code>你是一名资深前端工程师兼心理测评内容策划。请为小红书用户制作一份可直接上线售卖的
+「情绪类测评题」网页，交付形式必须是唯一一个 .html 文件，所有 CSS 与 JavaScript 全部
+内联写在同一个文件里，禁止外链任何 CSS/JS/图片资源，禁止依赖 npm、构建工具或后端接口，
+保存后双击即可在浏览器完整运行。
+
+一、产品定位
+主题：精神内耗浓度测评（可自行替换为焦虑浓度、社交能量、讨好倾向、摸鱼指数等同类主题）。
+目标用户：20 到 35 岁、用手机在小红书刷到并点开的女性为主，全程单手操作、竖屏浏览。
+用户付 9.9 元想要的不是做题，而是最后那一刻「被说中」：一个明确分数、一张明确的能力图、
+一段像替他把心里话说出来的解读。所有设计围绕这个目标服务。
+
+二、内容要求
+1. 题目共 24 题，覆盖 5 个维度，每个维度 4 到 5 题：反刍思维、情绪压抑、自我批判、
+   边界感消耗、身体化反应。题干一律写成具体生活场景，不写成自评问题；
+   禁止使用「你容易焦虑吗」「你是否经常失眠」这类提问方式。
+   正例：晚上躺下关灯之后，你的脑子通常在干什么。
+2. 每题给 3 到 4 个选项，选项文字必须是用户自己会说的话（第一人称口语、带画面感），
+   禁止使用「非常不同意 / 不同意 / 中立 / 同意 / 非常同意」这类李克特量表标签。
+3. 每个选项后面挂一个 0 到 3 的分值，并在代码中显式写出，方便我后续调整权重。
+4. 文案风格：像一个懂你的朋友在说话，克制、准、不油腻、不说教、不贩卖焦虑，
+   不使用「治愈系」空话，不承诺任何治疗效果。
+
+三、交互与技术要求
+1. 移动端优先，375px 宽度下不出现横向滚动，正文字号不小于 16px，按钮可点击区域不小于 44px。
+2. 一屏只显示一道题，顶部有细进度条与「第 N / 24 题」提示；点选项后自动进入下一题，
+   允许返回上一题修改。
+3. 最后一题答完显示 1 秒加载动效再跳结果页，制造「正在为你计算」的仪式感。
+4. 结果页必须包含：
+   (1) 一个大号总分，形如「内耗指数 78 / 100」；
+   (2) 一张用原生 canvas 或 SVG 绘制的五维雷达图，五个维度名称直接标在图上；
+   (3) 一个档位称号，按分数分四档，每档一句短标题；
+   (4) 300 字左右的分档解读，要求具体、有代入感，写成第二人称；
+   (5) 两条可执行的小建议，禁止空泛；
+   (6) 一个「保存图片」提示与一个「再来一次」按钮。
+5. 全部数据结构写成文件顶部的清晰数组（questions / resultLevels），注释标明中文含义，
+   让我能自己改题目而不必动逻辑代码。
+6. 视觉：留白充足、卡片式布局、圆角、柔和渐变背景、低饱和配色，禁止花哨的默认蓝按钮，
+   整体质感接近精致小程序而非调查问卷；配色请自行设计并给出 CSS 变量。
+7. 代码需包含基础容错：用户中途刷新回到第一题；未完成不可跳转结果页；
+   兼容 iOS Safari 与安卓自带浏览器。
+
+四、交付
+只输出完整的 HTML 代码，不要解释、不要分段、不要用 Markdown 代码块包裹，
+确保我复制保存为 index.html 后可以直接打开运行。</code></pre></div>
+
+  <div class="tip">用法：整段丢给 Claude 或 DeepSeek，先跑一版；不满意的点<strong>单独追一句</strong>让它改（例如「把结果页的解读写得更像本人说的话，去掉所有成语」），不要整段重写生成词。</div>
+</section>
+
+<section id="s7">
+  <div class="sh"><div class="badge">七</div><h2>第三步：部署上线收款</h2></div>
+  <div class="key">把 index.html 挂到 GitHub Pages，拿到一条公开链接，填进店铺自动发货。五分钟的事。</div>
+
+  <h3>五步走完</h3>
+  <ol class="steps">
+    <li><strong>注册 GitHub</strong>——github.com 注册账号，起个用户名，记牢。</li>
+    <li><strong>新建仓库</strong>——点 New repository，仓库名随便起（比如 <code>mood-quiz</code>），可见性选 <strong>Public</strong>，直接创建。</li>
+    <li><strong>上传 index.html</strong>——进仓库点 Add file → Upload files，把 <code>index.html</code> 拖进去，Commit。</li>
+    <li><strong>开启 Pages</strong>——Settings → Pages → Source 选 <code>main</code> 分支、<code>/ (root)</code> → Save。等一两分钟。</li>
+    <li><strong>拿到链接</strong>——同一个页面会显示你的地址：<code>https://你的用户名.github.io/mood-quiz/</code>。这条链接就是商品本体。</li>
+  </ol>
+
+  <h3>不想点网页操作，用命令行也一样</h3>
+  <div class="pw"><button class="cp">复制命令</button><pre><code>git init
+git add index.html
+git commit -m "publish quiz"
+git branch -M main
+git remote add origin https://github.com/你的用户名/mood-quiz.git
+git push -u origin main
+# 然后到 Settings -&gt; Pages 里把 Source 设成 main 分支根目录即可</code></pre></div>
+
+  <h3>怎么变成钱</h3>
+  <ul>
+    <li>把这条链接填进小红书店铺的<strong>自动发货</strong>里，买家付款自动收到链接，你不用管。</li>
+    <li>以后要更新内容，只要覆盖上传同名 <code>index.html</code>，链接不变，所有已售买家自动看到新版。</li>
+    <li>想做第二个测评，就再开一个仓库，一条链接一个商品。</li>
+  </ul>
+  <div class="warn">几点要提前知道：GitHub Pages 是公开托管，链接知道的人都能打开——前面说过，为这点流量去破解的人几乎没有，不必焦虑；如果确实想要门槛，常见做法是页面里加一个兑换码输入框，把码和链接一起发给买家，<strong>码只是筛选，不是安全系统</strong>。另外 Pages 不能放任何违规内容，也不承载支付，钱在平台里，链接只是内容。</div>
+</section>
+
+<section id="s8">
+  <div class="sh"><div class="badge">八</div><h2>最后：护城河与红线</h2></div>
+  <p>会做网页不赚钱——现在所有人都能让 AI 写一个。真正拉开差距的是这三样：</p>
+  <ol>
+    <li><strong>洞察</strong>：你能不能想到那个大家都有、但没人替他说出来的情绪点。这是唯一难复制的东西。</li>
+    <li><strong>文案</strong>：最后那段解读像不像「人话」。买家截图发朋友圈的是这句话，不是你的代码。</li>
+    <li><strong>合规</strong>：这是唯一能一票否决你的东西。</li>
+  </ol>
+  <div class="warn">
+    <strong>三条不能碰：</strong>
+    <ul style="margin-bottom:0">
+      <li>不要宣称<strong>诊断、治疗、替代就医</strong>。措辞用「倾向 / 浓度 / 状态参考」，不要出现「病症 / 患有 / 治愈」。</li>
+      <li>题面或结果页里放一行<strong>免责声明</strong>：本测评仅为娱乐与自我探索参考，不构成医学或心理学诊断。</li>
+      <li>涉及重度抑郁、自伤等倾向时，<strong>给出求助提示和热线</strong>（如全国统一心理援助热线 12356），不要只出一个分数。</li>
+    </ul>
+  </div>
+  <p>做完一遍你就会发现：技术那部分是这三步里最省事的，真正要花时间的是前面那半页大纲。</p>
+</section>
+
+  </div>
+</div>
+
+<div class="foot">本教程为通用实操说明，测评内容仅作自我探索与娱乐参考，不构成医学或心理学诊断。</div>
+</div>
+
+<script>
+(function(){
+  var links = [].slice.call(document.querySelectorAll('#toc a'));
+  var secs  = [].slice.call(document.querySelectorAll('section[id]'));
+  function spy(){
+    var y = window.scrollY + 90, cur = '';
+    secs.forEach(function(s){ if (s.offsetTop <= y) cur = s.id; });
+    links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + cur); });
+  }
+  window.addEventListener('scroll', spy, {passive:true});
+  window.addEventListener('load', spy);
+
+  [].slice.call(document.querySelectorAll('.pw')).forEach(function(w){
+    var btn = w.querySelector('.cp'), pre = w.querySelector('pre');
+    if (!btn || !pre) return;
+    btn.addEventListener('click', function(){
+      var txt = pre.innerText;
+      function done(){ btn.textContent = '已复制'; btn.classList.add('done');
+        setTimeout(function(){ btn.textContent = btn.dataset.old || '复制'; btn.classList.remove('done'); }, 1600); }
+      btn.dataset.old = btn.dataset.old || btn.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done, function(){ fb(); });
+      } else { fb(); }
+      function fb(){
+        var ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch(e) {}
+        document.body.removeChild(ta); done();
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
